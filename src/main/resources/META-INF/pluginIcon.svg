@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6C5CE7;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0984E3;stop-opacity:1" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="2" dy="3" stdDeviation="4" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- 圆形背景 -->
+  <circle cx="64" cy="64" r="60" fill="url(#bgGrad)" filter="url(#shadow)"/>
+
+  <!-- 浏览器窗口主体（下移，保证顶部角在圆形内） -->
+  <g transform="translate(18, 30)">
+    <!-- 窗口背景（宽度92，高度70，圆角8） -->
+    <rect x="0" y="0" width="92" height="70" rx="8" ry="8" fill="#FFFFFF" opacity="0.95"/>
+    
+    <!-- 窗口顶部栏（地址栏区域） -->
+    <rect x="0" y="0" width="92" height="16" rx="8" ry="8" fill="#F0F0F0"/>
+    <!-- 覆盖下方圆角，使顶部圆角保留但底部平直 -->
+    <rect x="0" y="8" width="92" height="8" fill="#F0F0F0"/>
+    
+    <!-- 三个控制点（红黄绿） -->
+    <circle cx="14" cy="8" r="3" fill="#FF5F57"/>
+    <circle cx="24" cy="8" r="3" fill="#FFBD2E"/>
+    <circle cx="34" cy="8" r="3" fill="#28C840"/>
+
+    <!-- 地址栏模拟（浅灰色横线） -->
+    <rect x="44" y="5" width="40" height="6" rx="3" fill="#D0D0D0"/>
+
+    <!-- 窗口内部：AI 对话气泡（位置相对窗口调整，保持居中） -->
+    <g transform="translate(20, 24)">
+      <!-- 气泡主体 -->
+      <rect x="0" y="0" width="52" height="32" rx="12" ry="12" fill="#E8F0FE" stroke="#0984E3" stroke-width="1.5"/>
+      <!-- 气泡小尾巴 -->
+      <polygon points="10,32 16,38 22,32" fill="#E8F0FE" stroke="#0984E3" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="11,32 16,37 21,32" fill="#E8F0FE"/>
+
+      <!-- AI 文字 + 星星 -->
+      <text x="14" y="23" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#0984E3">AI</text>
+      <polygon points="40,8 42,13 47,13 43,16 45,21 40,18 35,21 37,16 33,13 38,13" fill="#FDCB6E" transform="scale(0.6) translate(24, -4)"/>
+    </g>
+  </g>
+</svg>

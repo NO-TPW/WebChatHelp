@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <rect x="1.5" y="1.5" width="13" height="13" rx="1.8" fill="none" stroke="#BBBBBB" stroke-width="1.2"/>
+  <line x1="3.5" y1="4.5" x2="12.5" y2="4.5" stroke="#BBBBBB" stroke-width="0.6" opacity="0.3"/>
+  <circle cx="10" cy="3.3" r="0.4" fill="#BBBBBB" opacity="0.3"/>
+  <circle cx="11" cy="3.3" r="0.4" fill="#BBBBBB" opacity="0.4"/>
+  <circle cx="12" cy="3.3" r="0.4" fill="#BBBBBB" opacity="0.5"/>
+  <path d="M4 8.3 C4 6.9 5.1 5.8 6.5 5.8 h3 C10.9 5.8 12 6.9 12 8.3 v1.8 C12 11.5 10.9 12.4 9.5 12.4 h-1.2 l-1.2 1.2 l-0.5 -1.2 h-0.6 C5.1 12.4 4 11.5 4 10.1 Z" 
+        fill="none" stroke="#BBBBBB" stroke-width="1.0" stroke-linejoin="round"/>
+  <text x="8" y="10.3" font-family="Arial, sans-serif" font-size="3" font-weight="bold" fill="#BBBBBB" text-anchor="middle">AI</text>
+</svg>

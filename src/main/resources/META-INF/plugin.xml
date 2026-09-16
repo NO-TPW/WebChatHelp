@@ -1,0 +1,51 @@
+<idea-plugin>
+
+    <id>com.tpw.webchathelp</id>
+
+    <name>WebChatHelp</name>
+    <vendor email="1955186954@qq.com">tpw</vendor>
+    <description>Assist you in using the free web chat AI to complete simple development tasks, in order to save Token</description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.java</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+
+        <toolWindow id="WebChatHelp"
+                    anchor="right"
+                    icon="/icons/webchat.svg"
+                    factoryClass="com.tpw.webchathelp.toolwindow.WebChatHelpToolWindowFactory"/>
+
+        <notificationGroup id="WebChatHelp.Notifications" displayType="BALLOON"/>
+
+    </extensions>
+
+    <actions>
+        <action id="WebChatHelp.AddToContext"
+                class="com.tpw.webchathelp.actions.AddToWebChatHelpAction"
+                text="Add To WebChatHelp"
+                description="将选中的文件、目录或代码片段添加到 WebChatHelp 输入区"
+        >
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="first"/>
+            <add-to-group group-id="EditorPopupMenu" anchor="first"/>
+        </action>
+    </actions>
+
+
+
+    <change-notes>
+        <![CDATA[
+            <h3> 1.0 </h3>
+            <ul>
+                <li> init </li>
+            </ul>
+        ]]>
+    </change-notes>
+
+
+    <category>Developer Tools</category>
+
+
+
+
+</idea-plugin>
