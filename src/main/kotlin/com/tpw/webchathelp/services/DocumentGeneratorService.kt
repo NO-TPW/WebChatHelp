@@ -290,6 +290,14 @@ class DocumentGeneratorService(private val project: Project) {
         }
     }
 
+    // 为文件内容添加行号前缀（1-based），供 AI 生成 update 命令时定位
+    private fun addLineNumbers(content: String): String {
+        if (content.isEmpty()) return content
+        val lines = content.split("\n")
+        val effectiveLines = if (lines.lastOrNull() == "") lines.dropLast(1) else lines
+        return effectiveLines.mapIndexed { index, line -> "${index + 1}|$line" }.joinToString("\n")
+    }
+
     // 构建文件内容块（读取全部内容）标题使用相对路径 可选标记 【当前编辑】
     private fun buildFileContentBlock(file: VirtualFile, relativePath: String, isCurrent: Boolean = false): String {
         val marker = if (isCurrent) " 【当前编辑】" else ""
@@ -299,7 +307,7 @@ class DocumentGeneratorService(private val project: Project) {
         }
         return try {
             val content =
-                if (file.name == "WebChatHelpGenerate.md") "[currentGenerateFileSelf]" else readDocumentContent(file) //不读取插件生成文件
+                if (file.name == "WebChatHelpGenerate.md") "[currentGenerateFileSelf]" else addLineNumbers(readDocumentContent(file)) //不读取插件生成文件
             "### 文件：$relativePath$marker\n```\n$content\n```"
         } catch (e: Exception) {
             "### 文件：$relativePath$marker\n[无法读取文件内容]\n"
@@ -354,7 +362,7 @@ class DocumentGeneratorService(private val project: Project) {
             val content = try {
                 if (isPathExcluded(getRelativePath(project, file))) "[用户标记-不纳入对话文件构建范围]"
                 else if (file.name == "WebChatHelpGenerate.md") "[currentGenerateFileSelf]"
-                else readDocumentContent(file)
+                else addLineNumbers(readDocumentContent(file))
             } catch (e: Exception) {
                 "[无法读取文件内容]"
             }
