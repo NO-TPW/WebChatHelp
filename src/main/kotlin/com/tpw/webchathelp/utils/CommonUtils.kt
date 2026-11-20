@@ -78,3 +78,11 @@ fun loadFile(project: Project, path: String): String? {
     // 使用 VFS 或直接文件读取，推荐直接 IO（因为提示词文件不涉及 IDE 内部状态）
     return file.readText(Charsets.UTF_8)
 }
+
+// 为文件内容添加行号前缀（1-based）
+fun addLineNumbers(content: String): String {
+    if (content.isEmpty()) return content
+    val lines = content.split("\n")
+    val effectiveLines = if (lines.lastOrNull() == "") lines.dropLast(1) else lines
+    return effectiveLines.mapIndexed { index, line -> "${index + 1}|$line" }.joinToString("\n")
+}

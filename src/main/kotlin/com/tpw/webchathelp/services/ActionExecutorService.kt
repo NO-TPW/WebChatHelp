@@ -16,6 +16,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.tpw.webchathelp.models.Action
 import com.tpw.webchathelp.models.ActionResult
+import com.tpw.webchathelp.utils.addLineNumbers
 import com.tpw.webchathelp.utils.readDocumentContent
 import java.io.File
 import java.nio.file.Files
@@ -172,11 +173,8 @@ class ActionExecutorService(private val project: Project) {
         }
         val content = try {
             val virtualFile = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(filePath.toFile())
-            if (virtualFile != null) {
-                readDocumentContent(virtualFile)
-            } else {
-                errorResult(action, "文件不存在: $path")
-            }
+                ?: return errorResult(action, "文件不存在: $path")
+            addLineNumbers(readDocumentContent(virtualFile))
         } catch (e: Exception) {
             errorResult(action, "读取失败: ${e.message}")
         }
