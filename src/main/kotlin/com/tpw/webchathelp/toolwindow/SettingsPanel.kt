@@ -8,6 +8,7 @@ import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.progress.Task
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFileFilter
 import com.intellij.openapi.vfs.VirtualFileManager
@@ -17,6 +18,7 @@ import com.intellij.ui.components.*
 import com.intellij.util.messages.MessageBusConnection
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
+import com.tpw.webchathelp.services.DocumentGeneratorService
 import com.tpw.webchathelp.services.SettingsState
 import com.tpw.webchathelp.utils.GitignoreMatcher
 import com.tpw.webchathelp.utils.getRelativePath
@@ -45,6 +47,9 @@ class SettingsPanel(val project: Project) : CardPanel("设置区") {
     private lateinit var promptPathField: JBTextField
     private lateinit var browsePromptButton: JButton
     private lateinit var resetPromptButton: JButton
+    private lateinit var limitPathField: JBTextField
+    private lateinit var browseLimitPathButton: JButton
+    private lateinit var resetLimitPathButton: JButton
     private lateinit var excludedPathsList: JList<String>
     private lateinit var excludedPathsModel: DefaultListModel<String>
     private lateinit var addExcludeButton: JButton
@@ -140,6 +145,25 @@ class SettingsPanel(val project: Project) : CardPanel("设置区") {
         contentPanel.add(promptButtonPanel, c)
         row++
 
+        // 限定路径
+        c.gridx = 0; c.gridy = row; c.weightx = 0.0; c.gridwidth = 1
+        contentPanel.add(JBLabel("限定路径:"), c)
+        c.gridx = 1; c.weightx = 1.0; c.gridwidth = 2
+        limitPathField = JBTextField().apply {
+            isEditable = false
+            columns = 20
+            emptyText.text = "不限定（扫描整个项目）"
+        }
+        contentPanel.add(limitPathField, c)
+        c.gridx = 3; c.weightx = 0.0; c.gridwidth = 1
+        val limitPathButtonPanel = JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply { isOpaque = false }
+        browseLimitPathButton = JButton("...").apply { putClientProperty("JButton.buttonType", "toolbar") }
+        resetLimitPathButton = JButton("重置").apply { putClientProperty("JButton.buttonType", "toolbar") }
+        limitPathButtonPanel.add(browseLimitPathButton)
+        limitPathButtonPanel.add(resetLimitPathButton)
+        contentPanel.add(limitPathButtonPanel, c)
+        row++
+
         // 排除路径列表
         c.gridx = 0; c.gridy = row; c.weightx = 0.0; c.gridwidth = 1
         c.anchor = GridBagConstraints.NORTH
@@ -182,6 +206,11 @@ class SettingsPanel(val project: Project) : CardPanel("设置区") {
         confirmCheckBox.isSelected = settings.confirmBeforeExec
         promptPathField.text = settings.promptOverridePath
         gitignoreCheckBox.isSelected = settings.addGitignoreToExcludedPath
+        limitPathField.text = settings.limitPath
+    }
+
+    private fun triggerRegenerate() {
+        DocumentGeneratorService.getInstance(project).scheduleGenerate()
     }
 
     private fun saveSettings() {
@@ -189,6 +218,7 @@ class SettingsPanel(val project: Project) : CardPanel("设置区") {
         settings.generatePath = generatePathField.text
         settings.confirmBeforeExec = confirmCheckBox.isSelected
         settings.promptOverridePath = promptPathField.text
+        settings.limitPath = limitPathField.text
         // manualExcludedPaths 在增删操作中单独保存
     }
 
@@ -222,6 +252,25 @@ class SettingsPanel(val project: Project) : CardPanel("设置区") {
             saveSettings()
         }
 
+        browseLimitPathButton.addActionListener {
+            val descriptor = FileChooserDescriptorFactory.createSingleFileOrFolderDescriptor()
+            descriptor.isHideIgnored = false
+            val selected = FileChooser.chooseFile(descriptor, project, null) ?: return@addActionListener
+            val basePath = project.basePath
+            if (basePath == null || !selected.path.startsWith(basePath)) {
+                Messages.showErrorDialog(project, "只能选择项目根路径下的路径", "错误")
+                return@addActionListener
+            }
+            limitPathField.text = getRelativePath(project, selected)
+            saveSettings()
+            triggerRegenerate()
+        }
+        resetLimitPathButton.addActionListener {
+            limitPathField.text = ""
+            saveSettings()
+            triggerRegenerate()
+        }
+
         addExcludeButton.addActionListener {
             val descriptor = FileChooserDescriptorFactory.createSingleFileOrFolderDescriptor()
             descriptor.isHideIgnored = false
@@ -232,6 +281,7 @@ class SettingsPanel(val project: Project) : CardPanel("设置区") {
                 if (settings.manualExcludedPaths.add(relPath)) {
                     // 手动模式刷新列表
                     refreshExcludedPaths(mergeWithGitignore = false)
+                    triggerRegenerate()
                 }
             }
         }
@@ -243,6 +293,7 @@ class SettingsPanel(val project: Project) : CardPanel("设置区") {
                 val settings = SettingsState.getInstance(project)
                 if (settings.manualExcludedPaths.remove(item)) {
                     refreshExcludedPaths(mergeWithGitignore = false)
+                    triggerRegenerate()
                 }
             }
         }

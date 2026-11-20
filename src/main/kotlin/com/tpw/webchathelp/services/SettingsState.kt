@@ -12,6 +12,7 @@ class SettingsState : PersistentStateComponent<SettingsState> {
     var confirmBeforeExec: Boolean = true
     var promptOverridePath: String = ""               // 提示词覆盖文件路径
     var addGitignoreToExcludedPath: Boolean = true    // 是否启用自动 .gitignore
+    var limitPath: String = ""                        // 限定路径（相对路径，空=不限定）
     var manualExcludedPaths: MutableSet<String> = mutableSetOf() // 用户手动添加的排除路径
 
     override fun getState(): SettingsState = this

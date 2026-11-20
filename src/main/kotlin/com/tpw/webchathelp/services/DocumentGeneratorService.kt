@@ -301,8 +301,8 @@ class DocumentGeneratorService(private val project: Project) {
     // 构建文件内容块（读取全部内容）标题使用相对路径 可选标记 【当前编辑】
     private fun buildFileContentBlock(file: VirtualFile, relativePath: String, isCurrent: Boolean = false): String {
         val marker = if (isCurrent) " 【当前编辑】" else ""
-        // 检查文件路径是否被排除
-        if (isPathExcluded(relativePath)) {
+        // 检查文件路径是否不在构建范围内（被排除或超出限定路径）
+        if (isPathOutOfScope(relativePath)) {
             return "### 文件：$relativePath$marker [用户标记-不纳入对话文件构建范围]\n"
         }
         return try {
@@ -343,8 +343,8 @@ class DocumentGeneratorService(private val project: Project) {
         currentFile: VirtualFile?
     ) {
         val relativePath = getRelativePath(project, dir)
-        // 检查当前目录是否被排除
-        if (isPathExcluded(relativePath)) {
+        // 检查当前目录是否不在构建范围内（被排除或超出限定路径）
+        if (isPathOutOfScope(relativePath)) {
             out.append("[用户标记-不纳入对话文件构建范围]\n")
             return
         }
@@ -360,7 +360,7 @@ class DocumentGeneratorService(private val project: Project) {
             referencedFileSet.add(file)
             val marker = if (currentFile == file) " 【当前编辑】" else ""
             val content = try {
-                if (isPathExcluded(getRelativePath(project, file))) "[用户标记-不纳入对话文件构建范围]"
+                if (isPathOutOfScope(getRelativePath(project, file))) "[用户标记-不纳入对话文件构建范围]"
                 else if (file.name == "WebChatHelpGenerate.md") "[currentGenerateFileSelf]"
                 else addLineNumbers(readDocumentContent(file))
             } catch (e: Exception) {
@@ -372,7 +372,7 @@ class DocumentGeneratorService(private val project: Project) {
         // 2. 再处理所有子目录（按名称排序）
         for (subDir in subDirs) {
             val subRelativePath = getRelativePath(project, subDir)
-            if (isPathExcluded(subRelativePath)) {
+            if (isPathOutOfScope(subRelativePath)) {
                 out.append("\n#### 子目录：$subRelativePath [用户标记-不纳入对话文件构建范围]\n")
             } else {
                 out.append("\n#### 子目录：$subRelativePath\n")
@@ -421,6 +421,27 @@ class DocumentGeneratorService(private val project: Project) {
         }
     }
 
+    // 从配置中读取限定路径（相对路径，空=不限定）
+    private fun getLimitPath(): String {
+        return SettingsState.getInstance(project).limitPath.trim().trim(VFS_SEPARATOR_CHAR)
+    }
+
+    // 判断路径是否在限定范围内（限定路径自身、其子路径，或限定路径的祖先目录）
+    private fun isPathInLimit(relativePath: String): Boolean {
+        val limitPath = getLimitPath()
+        if (limitPath.isEmpty()) return true
+        if (relativePath.isEmpty()) return true // 项目根
+        val normalized = relativePath.trim(VFS_SEPARATOR_CHAR)
+        return normalized == limitPath ||
+            limitPath.startsWith(normalized + VFS_SEPARATOR_CHAR) ||
+            normalized.startsWith(limitPath + VFS_SEPARATOR_CHAR)
+    }
+
+    // 判断路径是否不在构建范围内（被排除，或超出限定路径）
+    private fun isPathOutOfScope(relativePath: String): Boolean {
+        return isPathExcluded(relativePath) || !isPathInLimit(relativePath)
+    }
+
     // ---------- 项目环境信息 ----------
     private fun getShellType(): String {
         return if (System.getProperty("os.name").startsWith("Windows")) "PowerShell" else "bash"
@@ -444,7 +465,7 @@ class DocumentGeneratorService(private val project: Project) {
     private fun buildFileTree(dir: VirtualFile, depth: Int, out: StringBuilder) {
         val indent = "  ".repeat(depth)
         val relativePath = getRelativePath(project, dir)
-        if (isPathExcluded(relativePath)) {
+        if (isPathOutOfScope(relativePath)) {
             out.append("$indent- ${dir.name}/ [用户标记-不纳入对话文件构建范围]\n")
             return
         }
@@ -454,7 +475,8 @@ class DocumentGeneratorService(private val project: Project) {
             if (child.isDirectory) {
                 buildFileTree(child, depth + 1, out)
             } else {
-                out.append("$indent  - ${child.name}\n")
+                val suffix = if (isPathOutOfScope(getRelativePath(project, child))) " [用户标记-不纳入对话文件构建范围]" else ""
+                out.append("$indent  - ${child.name}$suffix\n")
             }
         }
     }
