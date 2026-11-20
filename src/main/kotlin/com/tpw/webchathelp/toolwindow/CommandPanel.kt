@@ -1,6 +1,7 @@
 package com.tpw.webchathelp.toolwindow
 
 import com.intellij.icons.AllIcons
+import com.intellij.openapi.ide.CopyPasteManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
 import com.intellij.ui.components.JBPanel
@@ -15,6 +16,7 @@ import com.tpw.webchathelp.services.SettingsState
 import com.tpw.webchathelp.utils.showNotify
 import java.awt.BorderLayout
 import java.awt.FlowLayout
+import java.awt.datatransfer.StringSelection
 import javax.swing.BorderFactory
 import javax.swing.JButton
 import javax.swing.JScrollPane
@@ -126,6 +128,9 @@ class CommandPanel(val project: Project) : CardPanel("命令执行区") {
                     // 生成执行结果块，并更新到文档
                     val resultContent = generator.buildExecutionResultBlock(results)
                     generator.updateExecutionResult(resultContent)
+                    // 执行成功后自动复制执行结果到剪贴板
+                    CopyPasteManager.getInstance().setContents(StringSelection(resultContent))
+                    showNotify(project, "执行完成，结果已复制到剪贴板", 2000, AllIcons.General.Information)
                 }
             )
         }
