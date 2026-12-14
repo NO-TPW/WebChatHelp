@@ -34,22 +34,28 @@ class AddToWebChatHelpAction : AnAction() {
     }
 
     override fun update(e: AnActionEvent) {
-        e.presentation.isEnabled = e.project != null
+        val context = e.dataContext
+        val hasEditor = CommonDataKeys.EDITOR.getData(context) != null
+        val hasFile = CommonDataKeys.VIRTUAL_FILE.getData(context) != null
+        e.presentation.isEnabled = e.project != null && (hasEditor || hasFile)
     }
 
-    private fun findInputPanel(toolWindow: ToolWindow): InputPanel? {
-        return findInputPanelRecursive(toolWindow.component)
-    }
-
-    private fun findInputPanelRecursive(component: java.awt.Component): InputPanel? {
-        if (component is InputPanel) return component
-        if (component is java.awt.Container) {
-            for (child in component.components) {
-                val found = findInputPanelRecursive(child)
-                if (found != null) return found
-            }
+    //对其它actions提供，复用下
+    companion object {
+        fun findInputPanel(toolWindow: ToolWindow): InputPanel? {
+            return findInputPanelRecursive(toolWindow.component)
         }
-        return null
+
+        private fun findInputPanelRecursive(component: java.awt.Component): InputPanel? {
+            if (component is InputPanel) return component
+            if (component is java.awt.Container) {
+                for (child in component.components) {
+                    val found = findInputPanelRecursive(child)
+                    if (found != null) return found
+                }
+            }
+            return null
+        }
     }
 
     private fun createChipFromContext(project: Project, dataContext: DataContext): ReferenceChip? {

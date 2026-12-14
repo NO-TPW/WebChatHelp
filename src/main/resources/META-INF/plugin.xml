@@ -28,6 +28,15 @@
         >
             <add-to-group group-id="ProjectViewPopupMenu" anchor="first"/>
             <add-to-group group-id="EditorPopupMenu" anchor="first"/>
+            <add-to-group group-id="EditorTabPopupMenu" anchor="first"/>
+        </action>
+        <action id="WebChatHelp.AddAllTabsToWebChat"
+                class="com.tpw.webchathelp.actions.AddAllTabsToWebChatAction"
+                text="Add All Tabs To WebChat"
+                description="将所有打开的编辑器选项卡文件添加到 WebChatHelp 输入区"
+        >
+            <add-to-group group-id="EditorTabPopupMenu" anchor="after"
+                          relative-to-action="WebChatHelp.AddToContext"/>
         </action>
     </actions>
 

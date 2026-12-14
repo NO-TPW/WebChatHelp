@@ -67,6 +67,7 @@ class InputPanel(project: Project) : CardPanel("输入区") {
     private val chipList = mutableListOf<ReferenceChip>()
     private val chipPositions = mutableMapOf<ReferenceChip, Int>()
     private var isUpdating = false
+    private var chipStyleSeq = 0
 
     fun getReferenceChips(): List<ReferenceChip> = chipList.toList()
     fun getUserInput(): String {
@@ -123,12 +124,19 @@ class InputPanel(project: Project) : CardPanel("输入区") {
     }
 
     fun addReference(chip: ReferenceChip) {
-        val placeholder = chip.toPlaceholder()
         val doc = inputTextPane.styledDocument
         val caretPos = inputTextPane.caretPosition
-        doc.insertString(caretPos, placeholder, null)
-        inputTextPane.caretPosition = caretPos + placeholder.length
+        isUpdating = true
+        try {
+            insertChip(doc, caretPos, chip)
+            inputTextPane.caretPosition = caretPos + 1
+        } finally {
+            isUpdating = false
+        }
+        rebuildChipPositions()
+        updateChipSelection()
         inputTextPane.requestFocusInWindow()
+        DocumentGeneratorService.getInstance(projectRef).scheduleGenerate()
     }
 
     private fun updateChipSelection() {
@@ -337,10 +345,17 @@ class InputPanel(project: Project) : CardPanel("输入区") {
 
     private fun replaceWithChip(doc: StyledDocument, start: Int, end: Int, chip: ReferenceChip) {
         doc.remove(start, end - start)
-        val style = inputTextPane.addStyle("chip-${System.currentTimeMillis()}", null)
-        StyleConstants.setComponent(style, chip)
-        doc.insertString(start, " ", style)
+        insertChip(doc, start, chip)
+    }
 
+    private fun insertChip(doc: StyledDocument, offset: Int, chip: ReferenceChip) {
+        val style = inputTextPane.addStyle("chip-${chipStyleSeq++}", null)
+        StyleConstants.setComponent(style, chip)
+        doc.insertString(offset, " ", style)
+        applyChipHeight(chip)
+    }
+
+    private fun applyChipHeight(chip: ReferenceChip) {
         val fm = inputTextPane.getFontMetrics(inputTextPane.font)
         val topPadding = 4
         val bottomPadding = 2
